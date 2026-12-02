@@ -1,5 +1,5 @@
-# Namespace aislado del laboratorio de seguridad. No pertenece a Argo CD: no aparece
-# en clusters/rnz-prod, se aplica a mano y se elimina con: kubectl delete ns gpath-lab
+# Namespace aislado del laboratorio de seguridad. Se aplica a mano
+# y se elimina con: kubectl delete ns gpath-lab
 apiVersion: v1
 kind: Namespace
 metadata:

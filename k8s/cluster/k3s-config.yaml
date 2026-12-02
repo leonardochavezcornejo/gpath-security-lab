@@ -1,0 +1,13 @@
+# K3s de un solo nodo para el laboratorio de seguridad de GPath (VM pública de OCI).
+# No se instala Traefik ni el balanceador: el laboratorio no tiene Ingress y no
+# ocupa los puertos 80/443. El acceso es solo con kubectl port-forward por SSH.
+write-kubeconfig-mode: "0600"
+secrets-encryption: true
+selinux: true
+disable:
+  - traefik
+  - servicelb
+kubelet-arg:
+  - "fail-swap-on=false"
+  - "container-log-max-size=10Mi"
+  - "container-log-max-files=3"
