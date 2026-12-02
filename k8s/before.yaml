@@ -27,7 +27,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/OWNER/gpath-lab-api:before
+          image: ghcr.io/leonardochavezcornejo/gpath-lab-api:before
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -92,7 +92,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/OWNER/gpath-lab-web:before
+          image: ghcr.io/leonardochavezcornejo/gpath-lab-web:before
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
