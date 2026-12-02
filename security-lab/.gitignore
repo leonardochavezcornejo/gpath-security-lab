@@ -1,0 +1,4 @@
+.build/
+images/
+.build.log
+.demo.log

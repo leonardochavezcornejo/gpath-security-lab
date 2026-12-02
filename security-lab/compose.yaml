@@ -1,0 +1,74 @@
+# Laboratorio de seguridad de GPath: versión vulnerable (antes) y parcheada (después)
+# lado a lado. Solo escucha en 127.0.0.1; nunca exponer estos puertos a Internet.
+#
+#   antes    → http://127.0.0.1:8091  (imágenes gpath-lab-*:before, etiqueta lab-before)
+#   después  → http://127.0.0.1:8092  (imágenes gpath-lab-*:after,  etiqueta lab-after)
+#
+# Construye las imágenes primero con: bash security-lab/build.sh
+name: gpath-lab
+
+x-hardening: &hardening
+  read_only: true
+  cap_drop: [ALL]
+  security_opt: [no-new-privileges:true]
+  mem_limit: 128m
+  cpus: 0.5
+
+x-api: &api
+  <<: *hardening
+  networks: [lab]
+  environment:
+    RUNTIME_ENV: container
+    # Sin proxy de confianza delante: se cuenta la IP real de la conexión.
+    CLIENT_IP_HEADER: ''
+
+x-web: &web
+  <<: *hardening
+  networks: [lab, edge]
+  tmpfs:
+    - /tmp:size=32m,mode=1777
+
+services:
+  before-api:
+    <<: *api
+    image: gpath-lab-api:before
+  before-web:
+    <<: *web
+    image: gpath-lab-web:before
+    ports: ['127.0.0.1:8091:8080']
+    volumes:
+      - ./nginx/api-before.conf:/etc/nginx/api-route.conf:ro
+    depends_on: [before-api]
+
+  after-api:
+    <<: *api
+    image: gpath-lab-api:after
+    environment:
+      RUNTIME_ENV: container
+      CLIENT_IP_HEADER: ''
+      # Token de prueba solo para el laboratorio local; en K3s llega desde un Secret.
+      LAB_ADMIN_TOKEN: ${LAB_ADMIN_TOKEN:-lab-admin-token-demo}
+  after-web:
+    <<: *web
+    image: gpath-lab-web:after
+    ports: ['127.0.0.1:8092:8080']
+    volumes:
+      - ./nginx/api-after.conf:/etc/nginx/api-route.conf:ro
+    depends_on: [after-api]
+
+  # Servicio interno ficticio que imita la metadata de la nube. Objetivo de la SSRF.
+  lab-internal:
+    <<: *hardening
+    image: nginxinc/nginx-unprivileged:1.28-alpine
+    networks: [lab]
+    tmpfs:
+      - /tmp:size=8m,mode=1777
+    volumes:
+      - ./lab-internal:/usr/share/nginx/html:ro
+
+networks:
+  # Red interna sin salida a Internet: las APIs solo alcanzan a los servicios del lab.
+  lab:
+    internal: true
+  # Solo para publicar las webs en 127.0.0.1.
+  edge: {}

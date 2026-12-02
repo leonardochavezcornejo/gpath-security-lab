@@ -1,0 +1,27 @@
+Prueba 4: rate-limiting
+Fecha: 2026-12-01 23:08:05 -0500
+ANTES=http://127.0.0.1:8091  DESPUES=http://127.0.0.1:8092
+
+────────────────────────────────────────────────────────────
+[ANTES] http://127.0.0.1:8091
+────────────────────────────────────────────────────────────
+$ for i in $(seq 1 15); do curl -s -o /dev/null -w "%{http_code} " -X POST http://127.0.0.1:8091/api/analyze -d @payloads/analyze.json; done
+200 200 200 200 200 200 200 200 200 200 200 200 200 200 200 
+=> 15 procesadas (200), 0 rechazadas (429)
+
+$ curl -si -X POST http://127.0.0.1:8091/api/analyze -d @payloads/analyze.json | grep -iE "^HTTP|retry-after|error"
+HTTP/1.1 200 OK
+
+────────────────────────────────────────────────────────────
+[DESPUES] http://127.0.0.1:8092
+────────────────────────────────────────────────────────────
+$ for i in $(seq 1 15); do curl -s -o /dev/null -w "%{http_code} " -X POST http://127.0.0.1:8092/api/analyze -d @payloads/analyze.json; done
+200 200 200 200 200 200 200 200 200 200 429 429 429 429 429 
+=> 10 procesadas (200), 5 rechazadas (429)
+
+$ curl -si -X POST http://127.0.0.1:8092/api/analyze -d @payloads/analyze.json | grep -iE "^HTTP|retry-after|error"
+HTTP/1.1 429 Too Many Requests
+Retry-After: 59
+{"error":"Hiciste varios análisis seguidos. Espera 59 segundos y vuelve a intentarlo."}
+
+Nota: el límite es de 10 por minuto; espera 60 s antes de repetir la prueba.

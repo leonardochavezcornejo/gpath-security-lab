@@ -1,0 +1,8 @@
+{
+  "targetRole": "other",
+  "profile": {
+    "level": "junior",
+    "skills": []
+  },
+  "description": "Analista de datos junior. Debes pagar S/ 50 de inscripción &lt;img src=x onerror=\"this.outerHTML='&lt;strong style=color:#b00020&gt;[XSS ejecutado en '+location.host+']&lt;/strong&gt;';alert('XSS en GPath')\"&gt; para empezar. Requisitos: SQL, Python y Excel."
+}

@@ -1,0 +1,27 @@
+Prueba 2: path-traversal
+Fecha: 2026-12-01 23:07:02 -0500
+ANTES=http://127.0.0.1:8091  DESPUES=http://127.0.0.1:8092
+
+────────────────────────────────────────────────────────────
+[ANTES] http://127.0.0.1:8091
+────────────────────────────────────────────────────────────
+$ curl -s "http://127.0.0.1:8091/api/lab/samples?file=analista-datos-junior.txt"
+{"file":"analista-datos-junior.txt","content":"Analista de Datos Junior - Empresa Ficticia S.A.C.\nUbicación: Lima, Perú. Modalidad híbrida.\nRequisitos: SQL, Python y Excel avanzado. Deseable Power BI.\nResponsabilidades: preparar reportes semanales y validar la calidad de los datos.\nOferta de ejemplo creada para el laboratorio de seguridad de GPath.\n"}
+=> HTTP 200
+
+$ curl -s "http://127.0.0.1:8091/api/lab/samples?file=../secret-flag.txt"
+{"file":"../secret-flag.txt","content":"ARCHIVO FICTICIO FUERA DEL DIRECTORIO PERMITIDO\nFLAG{gpath-lab-path-traversal}\ndb_password=lab-ficticio-no-real\nEste archivo solo existe para demostrar Path Traversal en el laboratorio.\n"}
+=> HTTP 200
+
+
+────────────────────────────────────────────────────────────
+[DESPUES] http://127.0.0.1:8092
+────────────────────────────────────────────────────────────
+$ curl -s "http://127.0.0.1:8092/api/lab/samples?file=analista-datos-junior.txt"
+{"file":"analista-datos-junior.txt","content":"Analista de Datos Junior - Empresa Ficticia S.A.C.\nUbicación: Lima, Perú. Modalidad híbrida.\nRequisitos: SQL, Python y Excel avanzado. Deseable Power BI.\nResponsabilidades: preparar reportes semanales y validar la calidad de los datos.\nOferta de ejemplo creada para el laboratorio de seguridad de GPath.\n"}
+=> HTTP 200
+
+$ curl -s "http://127.0.0.1:8092/api/lab/samples?file=../secret-flag.txt"
+{"error":"Nombre de archivo no permitido"}
+=> HTTP 400
+

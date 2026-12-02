@@ -1,0 +1,35 @@
+Prueba 1: xss
+Fecha: 2026-12-01 23:07:02 -0500
+ANTES=http://127.0.0.1:8091  DESPUES=http://127.0.0.1:8092
+
+────────────────────────────────────────────────────────────
+[ANTES] http://127.0.0.1:8091
+────────────────────────────────────────────────────────────
+$ curl -s -X POST http://127.0.0.1:8091/api/analyze -d @payloads/xss.json | jq .alerts
+[
+  {
+    "id": "payment",
+    "label": "Pide un pago",
+    "text": "Debes pagar S/ 50 de inscripción <img src=x onerror=\"this.outerHTML='<strong style=color:#b00020>[XSS ejecutado en '+location.host+']</strong>';alert('XSS en GPath')\"> para empezar."
+  }
+]
+
+$ curl -sI http://127.0.0.1:8091/ | grep -i content-security-policy
+(sin cabecera Content-Security-Policy)
+
+────────────────────────────────────────────────────────────
+[DESPUES] http://127.0.0.1:8092
+────────────────────────────────────────────────────────────
+$ curl -s -X POST http://127.0.0.1:8092/api/analyze -d @payloads/xss.json | jq .alerts
+[
+  {
+    "id": "payment",
+    "label": "Pide un pago",
+    "text": "Debes pagar S/ 50 de inscripción <img src=x onerror=\"this.outerHTML='<strong style=color:#b00020>[XSS ejecutado en '+location.host+']</strong>';alert('XSS en GPath')\"> para empezar."
+  }
+]
+
+$ curl -sI http://127.0.0.1:8092/ | grep -i content-security-policy
+Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+
+La ejecución en el navegador se demuestra con las capturas de capture.mjs.

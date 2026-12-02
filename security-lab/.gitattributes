@@ -1,0 +1,4 @@
+# Los scripts y configuraciones deben tener LF también en Windows (autocrlf).
+*.sh text eol=lf
+*.conf text eol=lf
+*.yaml text eol=lf

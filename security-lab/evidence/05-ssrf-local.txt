@@ -1,0 +1,27 @@
+Prueba 5: ssrf
+Fecha: 2026-12-01 23:07:03 -0500
+ANTES=http://127.0.0.1:8091  DESPUES=http://127.0.0.1:8092
+
+────────────────────────────────────────────────────────────
+[ANTES] http://127.0.0.1:8091
+────────────────────────────────────────────────────────────
+$ curl -s -X POST http://127.0.0.1:8091/api/analyze -d @payloads/ssrf.json   # url: http://lab-internal:8080/latest/meta-data/
+{
+  "input": {
+    "type": "url",
+    "originalUrl": "http://lab-internal:8080/latest/meta-data/"
+  },
+  "offer": {
+    "title": "LAB-SECRETO: token=FAKE-OCI-TOKEN-1234"
+  }
+}
+=> HTTP 200
+
+────────────────────────────────────────────────────────────
+[DESPUES] http://127.0.0.1:8092
+────────────────────────────────────────────────────────────
+$ curl -s -X POST http://127.0.0.1:8092/api/analyze -d @payloads/ssrf.json   # url: http://lab-internal:8080/latest/meta-data/
+{
+  "error": "Usa un enlace HTTPS público de la oferta."
+}
+=> HTTP 400
