@@ -21,9 +21,9 @@ const server = createApi({
   release,
   environment: process.env.RUNTIME_ENV || 'local',
   analyzer,
-  // VULNERABLE (sin rate limiting): toda solicitud se admite, sin límite por cliente,
-  // límite global ni límite de análisis simultáneos.
-  limits: { admit: () => ({ allowed: true, release() {} }) },
+  // PARCHE (rate limiting): 10 análisis por minuto por cliente, 120 en total y 8
+  // simultáneos (valores de .env.example). Al superarlos responde 429 o 503.
+  limits: createAnalysisLimits(parseAnalysisLimits()),
   log: (entry) => console.log(JSON.stringify(entry)),
   // Token del panel de laboratorio. En K3s llega desde un Secret; nunca se versiona.
   labAdminToken: process.env.LAB_ADMIN_TOKEN || '',
