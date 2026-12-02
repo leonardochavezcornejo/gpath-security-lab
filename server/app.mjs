@@ -1,7 +1,7 @@
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
-import { join } from 'node:path'
+import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { parseRelease } from '../shared/release.mjs'
 import { AnalysisInputError, createOfferAnalyzer, parseAnalysisRequest } from './analyzer.mjs'
@@ -168,9 +168,14 @@ export function createApi({
           case '/api/lab/samples': {
             const file = query.get('file')
             if (!file) return send(200, { samples: await readdir(samplesDir) })
-            // VULNERABLE (Path Traversal): el nombre recibido se une a la ruta sin validarlo,
-            // así que "../" permite salir del directorio de ejemplos.
-            const content = await readFile(join(samplesDir, file), 'utf8').catch(() => null)
+            // PARCHE (Path Traversal): 1) lista blanca del formato del nombre, sin "/", "\" ni
+            // "..". 2) la ruta resuelta debe quedar dentro del directorio raíz autorizado.
+            const target = resolve(samplesDir, file)
+            if (!/^[a-z0-9-]+\.txt$/.test(file) || !target.startsWith(samplesDir)) {
+              log({ requestId, event: 'path_traversal_blocked' })
+              return send(400, { error: 'Nombre de archivo no permitido' })
+            }
+            const content = await readFile(target, 'utf8').catch(() => null)
             if (content === null) return send(404, { error: 'Archivo no encontrado' })
             return send(200, { file, content })
           }
