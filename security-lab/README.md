@@ -104,4 +104,7 @@ se verifica en el navegador con `capture.mjs`.
 | 5 SSRF | `05-ssrf-local.txt` | `05-ssrf-{codigo-vulnerable,parche}.png`, `…-{antes,despues}-terminal-local.png` |
 | Logs | `logs-antes-local.txt`, `logs-despues-local.txt` | — |
 
-Las evidencias con sufijo `-k3s` se generan al ejecutar el laboratorio en el clúster.
+Las mismas pruebas se ejecutaron en el clúster K3s del laboratorio: archivos con sufijo `-k3s`
+(salidas, logs y capturas). `infra-k3s.txt` / `00-infra-k3s.png` muestran el nodo, los recursos
+sin Ingress, las imágenes de GHCR por digest y que la API vulnerable no alcanza Internet ni la
+metadata de OCI.

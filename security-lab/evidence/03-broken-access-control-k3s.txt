@@ -1,0 +1,27 @@
+Prueba 3: broken-access-control
+Fecha: 2026-12-01 23:53:59 -0500
+ANTES=http://127.0.0.1:9091  DESPUES=http://127.0.0.1:9092
+
+────────────────────────────────────────────────────────────
+[ANTES] http://127.0.0.1:9091
+────────────────────────────────────────────────────────────
+$ curl -s http://127.0.0.1:9091/api/lab/admin/stats
+{"panel":"Administración de GPath (simulado)","analysesToday":1287,"blockedRequestsToday":42,"activeReplicas":2,"maintenanceMode":false,"uptimeSeconds":59,"operators":["operador-1@lab.invalid","operador-2@lab.invalid"],"internalNote":"Datos ficticios del laboratorio de seguridad."}
+=> HTTP 200
+
+
+────────────────────────────────────────────────────────────
+[DESPUES] http://127.0.0.1:9092
+────────────────────────────────────────────────────────────
+$ curl -s http://127.0.0.1:9092/api/lab/admin/stats
+{"error":"Se requiere autenticación"}
+=> HTTP 401
+
+$ curl -s -H 'Authorization: Bearer token-falso' http://127.0.0.1:9092/api/lab/admin/stats
+{"error":"No tienes permiso para ver este panel"}
+=> HTTP 403
+
+$ curl -s -H 'Authorization: Bearer $LAB_ADMIN_TOKEN' http://127.0.0.1:9092/api/lab/admin/stats
+{"panel":"Administración de GPath (simulado)","analysesToday":1287,"blockedRequestsToday":42,"activeReplicas":2,"maintenanceMode":false,"uptimeSeconds":61,"operators":["operador-1@lab.invalid","operador-2@lab.invalid"],"internalNote":"Datos ficticios del laboratorio de seguridad."}
+=> HTTP 200
+

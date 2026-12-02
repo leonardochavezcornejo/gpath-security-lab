@@ -8,6 +8,9 @@ metadata:
     app.kubernetes.io/name: lab-internal
 spec:
   replicas: 1
+  # Recreate: con una réplica y el ResourceQuota ajustado no hay espacio para un pod extra.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: lab-internal

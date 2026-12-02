@@ -1,0 +1,14 @@
+Prueba 1: XSS en el navegador (2026-12-02T04:53:50.005Z)
+Payload: Analista de datos junior. Debes pagar S/ 50 de inscripción &lt;img src=x onerror="this.outerHTML='&lt;strong style=color:#b00020&gt;[XSS ejecutado en '+location.host+']&lt;/strong&gt;';alert('XSS en GPath')"&gt; para empezar. Requisitos: SQL, Python y Excel.
+
+[ANTES] http://127.0.0.1:9091
+  Diálogos alert() mostrados: "XSS en GPath"
+  Elementos inyectados por el script: 1
+  Content-Security-Policy: (ninguna)
+  Mensajes de consola: ninguno
+
+[DESPUES] http://127.0.0.1:9092
+  Diálogos alert() mostrados: ninguno
+  Elementos inyectados por el script: 0
+  Content-Security-Policy: default-src 'self'; script-src 'self'; style-src 'self'; font-src 'self'; connect-src 'self'; img-src 'self'; object-src 'none'; base-uri 'self'; frame-ancestors 'none'
+  Mensajes de consola: ninguno

@@ -82,3 +82,12 @@ Log de la API:
 que el atacante no conoce, y la solicitud autorizada sigue funcionando. Riesgo residual:
 un token compartido no identifica a cada persona; en un sistema real se usaría
 autenticación individual con roles (por ejemplo, OIDC), que queda fuera del alcance.
+
+## Misma prueba en K3s (OCI)
+
+La prueba se repitió sin cambios contra el clúster K3s del laboratorio (imágenes de GHCR
+fijadas por digest, acceso por `kubectl port-forward` en los puertos 9091 y 9092), con el
+mismo resultado. Salida: `evidence/03-broken-access-control-k3s.txt`.
+
+![03-broken-access-control-antes-terminal-k3s](../evidence/screenshots/03-broken-access-control-antes-terminal-k3s.png)
+![03-broken-access-control-despues-terminal-k3s](../evidence/screenshots/03-broken-access-control-despues-terminal-k3s.png)

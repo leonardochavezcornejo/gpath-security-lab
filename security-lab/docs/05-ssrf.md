@@ -91,3 +91,13 @@ la red interna (A.8.28), y la segmentación de red (A.8.20/A.8.22) limita el da�
 apareciera otra falla. Riesgo residual: GPath sigue leyendo sitios públicos arbitrarios,
 algo inherente a su función. El límite de tamaño (1 MB), el tiempo máximo (20 s) y el rate
 limiting lo acotan.
+
+## Misma prueba en K3s (OCI)
+
+La prueba se repitió sin cambios contra el clúster K3s del laboratorio (imágenes de GHCR
+fijadas por digest, acceso por `kubectl port-forward` en los puertos 9091 y 9092), con el
+mismo resultado. Salida: `evidence/05-ssrf-k3s.txt`.
+
+![05-ssrf-antes-terminal-k3s](../evidence/screenshots/05-ssrf-antes-terminal-k3s.png)
+![05-ssrf-despues-terminal-k3s](../evidence/screenshots/05-ssrf-despues-terminal-k3s.png)
+![00-infra-k3s](../evidence/screenshots/00-infra-k3s.png)

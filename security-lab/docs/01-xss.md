@@ -86,3 +86,14 @@ barrera. La probabilidad de explotación baja de media a baja.
 **Riesgo residual y lección.** El filtro del servidor (quitar etiquetas y luego decodificar)
 no es una defensa: la protección real es codificar la salida en el lugar donde se pinta.
 Cualquier uso futuro de `dangerouslySetInnerHTML` debe revisarse en code review.
+
+## Misma prueba en K3s (OCI)
+
+La prueba se repitió sin cambios contra el clúster K3s del laboratorio (imágenes de GHCR
+fijadas por digest, acceso por `kubectl port-forward` en los puertos 9091 y 9092), con el
+mismo resultado. Salida: `evidence/01-xss-k3s.txt`.
+
+![01-xss-antes-navegador-k3s](../evidence/screenshots/01-xss-antes-navegador-k3s.png)
+![01-xss-despues-navegador-k3s](../evidence/screenshots/01-xss-despues-navegador-k3s.png)
+![01-xss-antes-terminal-k3s](../evidence/screenshots/01-xss-antes-terminal-k3s.png)
+![01-xss-despues-terminal-k3s](../evidence/screenshots/01-xss-despues-terminal-k3s.png)

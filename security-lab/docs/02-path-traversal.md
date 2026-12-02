@@ -77,3 +77,12 @@ Log de la API (`evidence/logs-despues-local.txt`):
 **Cómo se reduce el riesgo.** La entrada del usuario ya no decide qué archivo se abre: solo
 puede elegir entre nombres válidos dentro del directorio autorizado. Las pruebas
 automáticas (`tests/security-lab.test.mjs`) cubren también `..%2F`, rutas absolutas y `\`.
+
+## Misma prueba en K3s (OCI)
+
+La prueba se repitió sin cambios contra el clúster K3s del laboratorio (imágenes de GHCR
+fijadas por digest, acceso por `kubectl port-forward` en los puertos 9091 y 9092), con el
+mismo resultado. Salida: `evidence/02-path-traversal-k3s.txt`.
+
+![02-path-traversal-antes-terminal-k3s](../evidence/screenshots/02-path-traversal-antes-terminal-k3s.png)
+![02-path-traversal-despues-terminal-k3s](../evidence/screenshots/02-path-traversal-despues-terminal-k3s.png)

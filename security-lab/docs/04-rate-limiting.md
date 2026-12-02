@@ -80,3 +80,13 @@ global protege la capacidad total (A.8.6). Riesgos residuales:
   Cloudflare aporta la capa de borde.
 - `CLIENT_IP_HEADER` solo debe configurarse detrás de un proxy de confianza. Si no, un
   cliente podría falsificar la cabecera y cambiar de identidad en cada solicitud.
+
+## Misma prueba en K3s (OCI)
+
+La prueba se repitió sin cambios contra el clúster K3s del laboratorio (imágenes de GHCR
+fijadas por digest, acceso por `kubectl port-forward` en los puertos 9091 y 9092), con el
+mismo resultado. Salida: `evidence/04-rate-limiting-k3s.txt`.
+
+![04-rate-limiting-antes-terminal-k3s](../evidence/screenshots/04-rate-limiting-antes-terminal-k3s.png)
+![04-rate-limiting-despues-terminal-k3s](../evidence/screenshots/04-rate-limiting-despues-terminal-k3s.png)
+![04-rate-limiting-despues-navegador-k3s](../evidence/screenshots/04-rate-limiting-despues-navegador-k3s.png)

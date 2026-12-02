@@ -1,0 +1,9 @@
+{"requestId":"3e094c56-9cd5-437c-a1bc-108aadac121e","event":"path_traversal_blocked"}
+{"requestId":"e8c1c40f-5e50-4d62-8b20-6058d23bb463","event":"admin_access_denied","reason":"missing_token"}
+{"requestId":"de0884e0-c25f-4884-baee-0bdb685e7ac3","event":"admin_access_denied","reason":"invalid_token"}
+{"requestId":"a0b86035-b2b9-452c-aad6-23f17d044fde","status":429,"durationMs":2,"limited":"client"}
+{"requestId":"1af87f57-9874-4da5-9db5-7274283aea0d","status":429,"durationMs":0,"limited":"client"}
+{"requestId":"5e90102f-fce9-4268-bc00-d46b2d922a70","status":429,"durationMs":0,"limited":"client"}
+{"requestId":"b1c501b4-d58b-44ff-84fc-18ac20b40ec8","status":429,"durationMs":0,"limited":"client"}
+{"requestId":"ba597746-82b7-4a34-93c8-61b186cb4668","status":429,"durationMs":0,"limited":"client"}
+{"requestId":"3f2e61f9-2b45-4cdc-ae3b-6a01b84b37a8","status":429,"durationMs":1,"limited":"client"}

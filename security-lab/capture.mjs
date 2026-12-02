@@ -134,6 +134,25 @@ async function terminal(browser) {
   }
 }
 
+// Evidencia de infraestructura y logs: un archivo de texto → una captura.
+async function extras(browser) {
+  const items = [
+    ['infra', 'Clúster K3s: nodo, recursos del laboratorio, imágenes y aislamiento de red', 'codigo'],
+    ['logs-despues', 'Logs de la API parcheada: intentos bloqueados', 'despues'],
+    ['logs-antes', 'Logs de la API vulnerable: todo responde 200', 'antes'],
+  ]
+  for (const [name, label, kind] of items) {
+    const file = new URL(`evidence/${name}-${TAG}.txt`, lab)
+    if (!existsSync(file)) continue
+    const text = (await readFile(file, 'utf8')).replace(/\r/g, '').trimEnd()
+    await render(browser, `00-${name}-${TAG}.png`, {
+      kind,
+      label: `${label} · ${TAG}`,
+      body: terminalHtml(text),
+    })
+  }
+}
+
 function snippetHtml({ file, marker, before, after }) {
   const lines = git('show', `lab-before:${file}`).split('\n')
   const index = lines.findIndex((line) => line.includes(marker))
@@ -245,6 +264,7 @@ const browser = await chromium.launch()
 try {
   if (only === 'all' || only === 'code') await code(browser)
   if (only === 'all' || only === 'terminal') await terminal(browser)
+  if (only === 'all' || only === 'terminal') await extras(browser)
   if (only === 'all' || only === 'ui') await ui(browser)
   if (only === 'rate-ui') await rateUi(browser)
 } finally {

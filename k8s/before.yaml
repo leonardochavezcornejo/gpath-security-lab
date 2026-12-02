@@ -1,5 +1,5 @@
 # ANTES: versión VULNERABLE (etiqueta lab-before de GPath). Nunca exponer.
-# Imágenes publicadas en GHCR por el workflow lab-images de este repositorio.
+# Imágenes publicadas en GHCR por el workflow lab-images, fijadas por digest.
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -10,6 +10,9 @@ metadata:
     gpath-lab/version: before
 spec:
   replicas: 1 # una réplica: el rate limiting vive en la memoria de cada réplica
+  # Recreate: con una réplica y el ResourceQuota ajustado no hay espacio para un pod extra.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: lab-before-api
@@ -27,7 +30,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: api
-          image: ghcr.io/leonardochavezcornejo/gpath-lab-api:before
+          image: ghcr.io/leonardochavezcornejo/gpath-lab-api:before@sha256:5a2315a980beafe5ad4767ddea929218ed329a411b626143d1b5b9a5d846baed
           imagePullPolicy: IfNotPresent
           ports:
             - name: http
@@ -75,6 +78,9 @@ metadata:
     gpath-lab/version: before
 spec:
   replicas: 1
+  # Recreate: con una réplica y el ResourceQuota ajustado no hay espacio para un pod extra.
+  strategy:
+    type: Recreate
   selector:
     matchLabels:
       app.kubernetes.io/name: lab-before-web
@@ -92,7 +98,7 @@ spec:
           type: RuntimeDefault
       containers:
         - name: web
-          image: ghcr.io/leonardochavezcornejo/gpath-lab-web:before
+          image: ghcr.io/leonardochavezcornejo/gpath-lab-web:before@sha256:576d6ab4b1351ebec25c949dde23bc00ff1177179ea4542a539df58107d2b17f
           imagePullPolicy: IfNotPresent
           ports:
             - name: http

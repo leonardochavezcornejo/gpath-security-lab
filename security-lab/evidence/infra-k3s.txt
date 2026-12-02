@@ -1,0 +1,45 @@
+Evidencia del clúster K3s del laboratorio (2026-12-01 23:55:50 -0500)
+(kubectl no lista Ingress porque no existe ninguno en gpath-lab)
+
+$ kubectl get nodes -o wide
+NAME    STATUS   ROLES           AGE   VERSION        INTERNAL-IP   EXTERNAL-IP   OS-IMAGE                  KERNEL-VERSION                               CONTAINER-RUNTIME
+pubvm   Ready    control-plane   21m   v1.36.4+k3s1   10.0.0.253    <none>        Oracle Linux Server 9.8   6.12.0-204.92.4.4.3.el9uek.aarch64 (arm64)   containerd://2.3.4-k3s1.36
+
+$ kubectl -n gpath-lab get pods,svc,ingress,networkpolicy,resourcequota
+NAME                                  READY   STATUS    RESTARTS   AGE
+pod/lab-after-api-6b7898484b-dgtjc    1/1     Running   0          2m35s
+pod/lab-after-web-6b979766fc-htspp    1/1     Running   0          2m35s
+pod/lab-before-api-765b4dd76c-jwc86   1/1     Running   0          2m34s
+pod/lab-before-web-657947865c-lmvpt   1/1     Running   0          2m34s
+pod/lab-internal-5c8cfbd49d-6wptf     1/1     Running   0          14m
+
+NAME                     TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)    AGE
+service/lab-after-api    ClusterIP   10.43.105.255   <none>        8081/TCP   15m
+service/lab-after-web    ClusterIP   10.43.98.62     <none>        8080/TCP   15m
+service/lab-before-api   ClusterIP   10.43.184.124   <none>        8081/TCP   15m
+service/lab-before-web   ClusterIP   10.43.111.255   <none>        8080/TCP   15m
+service/lab-internal     ClusterIP   10.43.163.115   <none>        8080/TCP   15m
+
+NAME                                                       POD-SELECTOR   AGE
+networkpolicy.networking.k8s.io/lab-allow-same-namespace   <none>         15m
+networkpolicy.networking.k8s.io/lab-default-deny           <none>         15m
+
+NAME                      REQUEST                                                                                                                 LIMIT                                            AGE
+resourcequota/lab-quota   pods: 5/6, requests.cpu: 45m/200m, requests.memory: 104Mi/256Mi, services.loadbalancers: 0/0, services.nodeports: 0/0   limits.cpu: 900m/1, limits.memory: 416Mi/640Mi   15m
+
+$ kubectl -n gpath-lab get pods -o custom-columns=POD:.metadata.name,IMAGEN:.spec.containers[0].image
+POD                               IMAGEN
+lab-after-api-6b7898484b-dgtjc    ghcr.io/leonardochavezcornejo/gpath-lab-api:after@sha256:c4e6b06bb68df93c0996db7013aaf40ead8abf8ce95683d928b736d18fc1c52c
+lab-after-web-6b979766fc-htspp    ghcr.io/leonardochavezcornejo/gpath-lab-web:after@sha256:e9f0b1e1ea3e7cc98fb154afd61177dae2662d311e8b296530978f62a9583c3a
+lab-before-api-765b4dd76c-jwc86   ghcr.io/leonardochavezcornejo/gpath-lab-api:before@sha256:5a2315a980beafe5ad4767ddea929218ed329a411b626143d1b5b9a5d846baed
+lab-before-web-657947865c-lmvpt   ghcr.io/leonardochavezcornejo/gpath-lab-web:before@sha256:576d6ab4b1351ebec25c949dde23bc00ff1177179ea4542a539df58107d2b17f
+lab-internal-5c8cfbd49d-6wptf     docker.io/nginxinc/nginx-unprivileged:1.28-alpine
+
+$ kubectl -n gpath-lab exec deploy/lab-before-api -- node -e "fetch(169.254.169.254 metadata de OCI)"   # desde la API VULNERABLE
+BLOQUEADO por NetworkPolicy: ECONNREFUSED
+
+$ kubectl -n gpath-lab exec deploy/lab-before-api -- node -e "fetch(https://example.com)"   # salida a Internet
+BLOQUEADO por NetworkPolicy: ECONNREFUSED
+
+$ curl -sk --max-time 6 https://<IP_PUBLICA_DE_LA_VM>:6443   # API de Kubernetes desde Internet
+Sin respuesta (timeout): el API no está expuesto a Internet
