@@ -1,5 +1,5 @@
 import { createServer } from 'node:http'
-import { randomUUID } from 'node:crypto'
+import { createHash, randomUUID, timingSafeEqual } from 'node:crypto'
 import { readFile, readdir } from 'node:fs/promises'
 import { resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -11,6 +11,12 @@ const maxAnalysisRequestBytes = 48_000
 
 // LABORATORIO: ofertas de ejemplo que la interfaz puede cargar para probar el analizador.
 const samplesDir = fileURLToPath(new URL('./lab/samples/', import.meta.url))
+
+// Compara en tiempo constante para no filtrar el token por diferencias de tiempo.
+function sameSecret(received, expected) {
+  const digest = (value) => createHash('sha256').update(String(value)).digest()
+  return timingSafeEqual(digest(received), digest(expected))
+}
 
 // LABORATORIO: datos simulados de un panel administrativo. No son datos reales.
 function labAdminStats(startedAt) {
@@ -85,6 +91,7 @@ export function createApi({
   analyzer = createOfferAnalyzer(),
   limits = createAnalysisLimits(),
   log = () => {},
+  labAdminToken = '',
 }) {
   const release = parseRelease(metadata)
   if (!['local', 'container', 'k3s'].includes(environment))
@@ -179,10 +186,22 @@ export function createApi({
             if (content === null) return send(404, { error: 'Archivo no encontrado' })
             return send(200, { file, content })
           }
-          case '/api/lab/admin/stats':
-            // VULNERABLE (Broken Access Control): el panel administrativo no verifica quién
-            // hace la solicitud. Solo "se oculta" porque la interfaz no muestra el enlace.
+          case '/api/lab/admin/stats': {
+            // PARCHE (Broken Access Control): el backend exige un token de administración.
+            // Sin token → 401; token incorrecto o servidor sin token configurado → 403.
+            const auth = req.headers.authorization || ''
+            if (!auth.startsWith('Bearer ')) {
+              log({ requestId, event: 'admin_access_denied', reason: 'missing_token' })
+              return send(401, { error: 'Se requiere autenticación' }, {
+                headers: { 'WWW-Authenticate': 'Bearer' },
+              })
+            }
+            if (!labAdminToken || !sameSecret(auth.slice(7), labAdminToken)) {
+              log({ requestId, event: 'admin_access_denied', reason: 'invalid_token' })
+              return send(403, { error: 'No tienes permiso para ver este panel' })
+            }
             return send(200, labAdminStats(startedAt))
+          }
           default:
             return send(404, { error: 'Route not found' })
         }

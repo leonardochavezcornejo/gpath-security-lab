@@ -25,6 +25,8 @@ const server = createApi({
   // límite global ni límite de análisis simultáneos.
   limits: { admit: () => ({ allowed: true, release() {} }) },
   log: (entry) => console.log(JSON.stringify(entry)),
+  // Token del panel de laboratorio. En K3s llega desde un Secret; nunca se versiona.
+  labAdminToken: process.env.LAB_ADMIN_TOKEN || '',
 })
 server.listen(port, process.env.HOST || '0.0.0.0', () =>
   console.log(
