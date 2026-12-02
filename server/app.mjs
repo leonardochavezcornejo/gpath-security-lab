@@ -1,10 +1,30 @@
 import { createServer } from 'node:http'
 import { randomUUID } from 'node:crypto'
+import { readFile, readdir } from 'node:fs/promises'
+import { join } from 'node:path'
+import { fileURLToPath } from 'node:url'
 import { parseRelease } from '../shared/release.mjs'
 import { AnalysisInputError, createOfferAnalyzer, parseAnalysisRequest } from './analyzer.mjs'
 import { createAnalysisLimits } from './rate-limit.mjs'
 
 const maxAnalysisRequestBytes = 48_000
+
+// LABORATORIO: ofertas de ejemplo que la interfaz puede cargar para probar el analizador.
+const samplesDir = fileURLToPath(new URL('./lab/samples/', import.meta.url))
+
+// LABORATORIO: datos simulados de un panel administrativo. No son datos reales.
+function labAdminStats(startedAt) {
+  return {
+    panel: 'Administración de GPath (simulado)',
+    analysesToday: 1287,
+    blockedRequestsToday: 42,
+    activeReplicas: 2,
+    maintenanceMode: false,
+    uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
+    operators: ['operador-1@lab.invalid', 'operador-2@lab.invalid'],
+    internalNote: 'Datos ficticios del laboratorio de seguridad.',
+  }
+}
 
 function readAnalysisBody(req) {
   return new Promise((resolve, reject) => {
@@ -88,8 +108,11 @@ export function createApi({
         log({ requestId, status, durationMs: Math.round(performance.now() - start), ...logFields })
       }
       let path
+      let query
       try {
-        path = new URL(req.url, 'http://localhost').pathname
+        const requestUrl = new URL(req.url, 'http://localhost')
+        path = requestUrl.pathname
+        query = requestUrl.searchParams
       } catch {
         return send(400, { error: 'Invalid path' })
       }
@@ -142,6 +165,19 @@ export function createApi({
               revision: release.revision,
               uptimeSeconds: Math.floor((Date.now() - startedAt) / 1000),
             })
+          case '/api/lab/samples': {
+            const file = query.get('file')
+            if (!file) return send(200, { samples: await readdir(samplesDir) })
+            // VULNERABLE (Path Traversal): el nombre recibido se une a la ruta sin validarlo,
+            // así que "../" permite salir del directorio de ejemplos.
+            const content = await readFile(join(samplesDir, file), 'utf8').catch(() => null)
+            if (content === null) return send(404, { error: 'Archivo no encontrado' })
+            return send(200, { file, content })
+          }
+          case '/api/lab/admin/stats':
+            // VULNERABLE (Broken Access Control): el panel administrativo no verifica quién
+            // hace la solicitud. Solo "se oculta" porque la interfaz no muestra el enlace.
+            return send(200, labAdminStats(startedAt))
           default:
             return send(404, { error: 'Route not found' })
         }

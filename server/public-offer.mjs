@@ -88,19 +88,9 @@ export function validatePublicOfferUrl(value) {
   } catch {
     throw new OfferReadError('El enlace no tiene un formato válido.', { code: 'invalid_url' })
   }
-  const hostname = normalizedHostname(url.hostname)
-  if (
-    url.protocol !== 'https:' ||
-    !hostname ||
-    url.username ||
-    url.password ||
-    url.port ||
-    hostname === 'localhost' ||
-    hostname.endsWith('.localhost') ||
-    hostname.endsWith('.local') ||
-    /^[\d.]+$/.test(hostname) ||
-    hostname.includes(':')
-  ) {
+  // VULNERABLE (SSRF): solo se revisa que sea http(s). Se aceptan hosts internos,
+  // direcciones IP privadas, localhost y cualquier puerto.
+  if (!['http:', 'https:'].includes(url.protocol)) {
     throw new OfferReadError('Usa un enlace HTTPS público de la oferta.', { code: 'unsafe_url' })
   }
   return normalizeLinkedInSearchUrl(url)
@@ -113,11 +103,8 @@ async function resolvePublicAddress(url, lookup = dnsLookup) {
   } catch {
     throw new OfferReadError('No se pudo acceder al enlace de la oferta.', { code: 'dns_failed' })
   }
-  if (
-    !Array.isArray(records) ||
-    !records.length ||
-    records.some((record) => !isPublicAddress(record.address))
-  ) {
+  // VULNERABLE (SSRF): no se comprueba que la IP resuelta sea pública.
+  if (!Array.isArray(records) || !records.length) {
     throw new OfferReadError('El enlace debe apuntar a una oferta pública accesible.', {
       code: 'private_address',
     })

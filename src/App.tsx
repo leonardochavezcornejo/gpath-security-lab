@@ -602,7 +602,8 @@ export default function App() {
                     {alerts.map((alert) => (
                       <li key={alert.label}>
                         <strong>{alert.label}</strong>
-                        <blockquote>«{alert.text}»</blockquote>
+                        {/* VULNERABLE (XSS): la cita se inserta como HTML, sin escaparla. */}
+                        <blockquote dangerouslySetInnerHTML={{ __html: `«${alert.text}»` }} />
                       </li>
                     ))}
                   </ul>

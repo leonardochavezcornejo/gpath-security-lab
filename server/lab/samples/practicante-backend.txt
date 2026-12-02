@@ -1,0 +1,5 @@
+Practicante de Backend - Startup Ficticia
+Modalidad remota.
+Requisitos: Node.js, Git y APIs REST. Deseable Docker.
+Responsabilidades: apoyar en el desarrollo de servicios internos y escribir pruebas.
+Oferta de ejemplo creada para el laboratorio de seguridad de GPath.

@@ -1,0 +1,5 @@
+Analista de Datos Junior - Empresa Ficticia S.A.C.
+Ubicación: Lima, Perú. Modalidad híbrida.
+Requisitos: SQL, Python y Excel avanzado. Deseable Power BI.
+Responsabilidades: preparar reportes semanales y validar la calidad de los datos.
+Oferta de ejemplo creada para el laboratorio de seguridad de GPath.

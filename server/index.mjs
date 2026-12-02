@@ -21,7 +21,9 @@ const server = createApi({
   release,
   environment: process.env.RUNTIME_ENV || 'local',
   analyzer,
-  limits: createAnalysisLimits(parseAnalysisLimits()),
+  // VULNERABLE (sin rate limiting): toda solicitud se admite, sin límite por cliente,
+  // límite global ni límite de análisis simultáneos.
+  limits: { admit: () => ({ allowed: true, release() {} }) },
   log: (entry) => console.log(JSON.stringify(entry)),
 })
 server.listen(port, process.env.HOST || '0.0.0.0', () =>
