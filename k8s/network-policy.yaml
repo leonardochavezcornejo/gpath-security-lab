@@ -1,0 +1,39 @@
+# Aislamiento de red del laboratorio.
+# 1) Nada fuera del namespace puede conectarse a los pods (tampoco Traefik: no hay Ingress).
+#    El acceso es solo con kubectl port-forward, que entra por el kubelet.
+# 2) Los pods solo salen hacia el propio namespace y el DNS del clúster. Esto contiene la
+#    versión con SSRF: no alcanza Internet, otras aplicaciones, el API de Kubernetes ni la
+#    metadata real de OCI (169.254.169.254).
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-default-deny
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: lab-allow-same-namespace
+spec:
+  podSelector: {}
+  policyTypes: [Ingress, Egress]
+  ingress:
+    - from:
+        - podSelector: {}
+  egress:
+    - to:
+        - podSelector: {}
+    - to:
+        - namespaceSelector:
+            matchLabels:
+              kubernetes.io/metadata.name: kube-system
+          podSelector:
+            matchLabels:
+              k8s-app: kube-dns
+      ports:
+        - protocol: UDP
+          port: 53
+        - protocol: TCP
+          port: 53

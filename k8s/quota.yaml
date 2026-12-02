@@ -1,0 +1,14 @@
+# Techo de recursos para que el laboratorio no afecte a las aplicaciones de producción.
+apiVersion: v1
+kind: ResourceQuota
+metadata:
+  name: lab-quota
+spec:
+  hard:
+    pods: '6'
+    requests.cpu: 200m
+    requests.memory: 256Mi
+    limits.cpu: '1'
+    limits.memory: 640Mi
+    services.loadbalancers: '0'
+    services.nodeports: '0'

@@ -84,7 +84,7 @@ La API rechaza la URL antes de abrir cualquier conexión.
 - **Docker:** la red `lab` es `internal: true`.
 - **K3s:** una NetworkPolicy solo permite salir al propio namespace y al DNS. Ni siquiera la
   versión vulnerable alcanza Internet ni la metadata real de OCI (ver la prueba en
-  `K3s-Cortex/labs/gpath-security/README.md`, paso 4).
+  [`k8s/README.md`](../../k8s/README.md), paso 4).
 
 **Cómo se reduce el riesgo.** La entrada del usuario ya no puede dirigir conexiones hacia
 la red interna (A.8.28), y la segmentación de red (A.8.20/A.8.22) limita el daño si

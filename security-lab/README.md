@@ -4,9 +4,9 @@ Proyecto final de **Seguridad de Sistemas (2026-2)**, tema 7: diseño, implement
 evaluación de controles de seguridad para una aplicación web desplegada en la nube (OCI en
 lugar de AWS, con autorización del profesor).
 
-> ⚠️ Esta rama (`security-lab`) contiene una versión **deliberadamente vulnerable** de
-> GPath. Nunca debe fusionarse con `main`, desplegarse en producción ni exponerse a
-> Internet. Todos los datos «secretos» del laboratorio son ficticios.
+> ⚠️ La etiqueta `lab-before` (y las imágenes `:before`) contiene una versión
+> **deliberadamente vulnerable** de GPath. Nunca debe desplegarse en producción ni
+> exponerse a Internet. Todos los datos «secretos» del laboratorio son ficticios.
 
 ## Las cinco vulnerabilidades
 
@@ -24,7 +24,7 @@ de vulnerabilidades técnicas**.
 ## Cómo está organizado
 
 ```text
-Rama security-lab de GPath
+Este repositorio (basado en GPath)
 ├── lab-before (etiqueta)   versión vulnerable: 1 commit sobre main
 ├── parche 1/5 … 5/5        un commit por control; su diff es el parche
 ├── lab-after (etiqueta)    versión parcheada + pruebas de regresión
@@ -40,8 +40,8 @@ Rama security-lab de GPath
     └── evidence/           salidas reales, logs y capturas
 ```
 
-Los manifiestos para K3s están en el repositorio K3s-Cortex, rama `security-lab`, carpeta
-`labs/gpath-security/` (namespace aislado, sin Ingress, con NetworkPolicy).
+Los manifiestos para K3s están en `k8s/` (namespace aislado, sin Ingress, con
+NetworkPolicy). Las imágenes las publica en GHCR el workflow `.github/workflows/lab-images.yml`.
 
 Para ver los parches:
 
@@ -70,8 +70,8 @@ repeticiones.
 
 ## Ejecutar en K3s (OCI)
 
-Ver `K3s-Cortex/labs/gpath-security/README.md`. Resumen: importar las imágenes arm64 en la
-VM, aplicar los manifiestos, abrir `kubectl port-forward` por SSH a los mismos puertos 8091 y
+Ver [`k8s/README.md`](../k8s/README.md). Resumen: el workflow publica las imágenes en GHCR,
+se aplican los manifiestos con `kubectl apply -k k8s`, se crea el Secret del token, abrir `kubectl port-forward` por SSH a los mismos puertos 8091 y
 8092, y ejecutar `EVIDENCE_TAG=k3s bash security-lab/demo.sh`.
 
 ## Pruebas automáticas

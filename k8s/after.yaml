@@ -1,0 +1,144 @@
+# DESPUÉS: versión parcheada (etiqueta lab-after de GPath).
+# Imágenes publicadas en GHCR por el workflow lab-images de este repositorio.
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-after-api
+  labels:
+    app.kubernetes.io/name: lab-after-api
+    app.kubernetes.io/component: api
+    gpath-lab/version: after
+spec:
+  replicas: 1 # una réplica: el rate limiting vive en la memoria de cada réplica
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lab-after-api
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lab-after-api
+        app.kubernetes.io/component: api
+        gpath-lab/version: after
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: api
+          image: ghcr.io/OWNER/gpath-lab-api:after
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8081
+          env:
+            - name: RUNTIME_ENV
+              value: k3s
+            # Sin Cloudflare delante: se cuenta la IP real de la conexión.
+            - name: CLIENT_IP_HEADER
+              value: ''
+            - name: LAB_ADMIN_TOKEN
+              valueFrom:
+                secretKeyRef:
+                  name: gpath-lab-admin
+                  key: token
+          securityContext:
+            runAsUser: 1000
+            runAsGroup: 1000
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 10m, memory: 32Mi }
+            limits: { cpu: 200m, memory: 128Mi }
+          readinessProbe:
+            httpGet: { path: /readyz, port: http }
+            periodSeconds: 10
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-after-api
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: lab-after-api
+  ports:
+    - name: http
+      port: 8081
+      targetPort: http
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: lab-after-web
+  labels:
+    app.kubernetes.io/name: lab-after-web
+    app.kubernetes.io/component: web
+    gpath-lab/version: after
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: lab-after-web
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: lab-after-web
+        app.kubernetes.io/component: web
+        gpath-lab/version: after
+    spec:
+      automountServiceAccountToken: false
+      securityContext:
+        runAsNonRoot: true
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: web
+          image: ghcr.io/OWNER/gpath-lab-web:after
+          imagePullPolicy: IfNotPresent
+          ports:
+            - name: http
+              containerPort: 8080
+          securityContext:
+            runAsUser: 101
+            runAsGroup: 101
+            readOnlyRootFilesystem: true
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: [ALL]
+          resources:
+            requests: { cpu: 10m, memory: 16Mi }
+            limits: { cpu: 200m, memory: 64Mi }
+          readinessProbe:
+            httpGet: { path: /healthz, port: http }
+            periodSeconds: 10
+          volumeMounts:
+            - name: api-route
+              mountPath: /etc/nginx/api-route.conf
+              subPath: api-route-after.conf
+              readOnly: true
+            - name: tmp
+              mountPath: /tmp
+      volumes:
+        - name: api-route
+          configMap:
+            name: lab-nginx-api-route
+        - name: tmp
+          emptyDir:
+            sizeLimit: 32Mi
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: lab-after-web
+spec:
+  type: ClusterIP
+  selector:
+    app.kubernetes.io/name: lab-after-web
+  ports:
+    - name: http
+      port: 8080
+      targetPort: http
